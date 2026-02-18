@@ -8,4 +8,12 @@ Un prototype mobile-first pour suivre les blocs d'un live techno à 130 BPM. Le 
 
 ## Déploiement
 
-Ouvrir `index.html` dans un navigateur mobile / bureau. Le chrono, les cercles et les slots sont pilotés par JavaScript, les contrôles se trouvent en bas de l'écran.
+Ouvrir `index.html` dans un navigateur mobile / bureau. Le chrono, les cercles et les contrôles sont pilotés par JavaScript, les actions se trouvent en bas de l'écran.
+
+## Thèmes visuels
+
+Le menu “Ring settings” propose plusieurs thèmes : Default (Rastafari), Acid, Cherry Blossom, Red Shift, Ableton Live, VSCode, Swiss Clock, Patriot, Halloween, Industrial, Flow, Heineken et 8.6. Les thèmes ajustent les couleurs et le fond tout en conservant une lisibilité élevée.
+
+## PWA
+
+Le projet inclut un manifeste (`manifest.webmanifest`), un service worker (`sw.js`) et des icônes pour l’installation en PWA. Servez le dossier via HTTPS, puis utilisez “Add to Home screen” sur mobile.

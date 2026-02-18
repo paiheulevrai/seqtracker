@@ -1,0 +1,718 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Techno Live Arrangement Visualizer</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    :root {
+      --theme-bg: #000000;
+      --panel-bg: #050505;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--theme-bg);
+    }
+    body {
+      font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+      color: #ffffff;
+      overflow: hidden;
+    }
+    #radar {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #radar-container {
+      min-height: 260px;
+      position: relative;
+    }
+    .panel-bg {
+      background: var(--panel-bg);
+    }
+    .bpm-input {
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 255, 0.6);
+      background: rgba(0, 0, 0, 0.35);
+      color: #00ffff;
+      width: 4.5rem;
+      padding: 0.35rem 0.75rem;
+      text-align: right;
+      letter-spacing: 0.35em;
+      font-size: 0.7rem;
+      font-weight: 600;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .bpm-input::-webkit-inner-spin-button,
+    .bpm-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .bpm-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.6);
+    }
+    button:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(0, 255, 255, 0.6);
+    }
+    .ring-toggle {
+      width: 36px;
+      height: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: transparent;
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      border-radius: 999px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .ring-toggle span {
+      display: block;
+      height: 2px;
+      width: 20px;
+      margin: auto;
+      background: #00ffff;
+    }
+    #ring-settings-content {
+      max-height: 420px;
+      transition: max-height 0.4s ease, opacity 0.4s ease;
+    }
+    #ring-settings-content.collapsed {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding-top: 0;
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+    <div class="flex flex-col h-screen gap-3 p-4 bg-black" style="padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0));">
+    <header class="flex flex-col gap-1">
+      <div class="flex items-center justify-between text-[0.65rem] uppercase tracking-[0.4em] text-cyan-300">
+        <span id="track-label">TRACK 1 / 8</span>
+        <div class="flex items-center gap-1">
+          <label for="bpm-input" class="text-[0.55rem] tracking-[0.4em] text-cyan-200">BPM</label>
+          <input id="bpm-input" type="number" min="60" max="220" step="1" value="130" class="bpm-input" aria-label="BPM value" />
+        </div>
+        <span id="set-timer">00:00</span>
+      </div>
+      <p class="text-xs uppercase tracking-[0.6em] text-cyan-100/70">Techno Live Arrangement Visualizer</p>
+    </header>
+    <section id="ring-settings-panel" class="mt-3 rounded-2xl panel-bg p-3 text-[0.6rem] uppercase tracking-[0.2em] text-cyan-200">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[0.55rem] text-cyan-100/60 tracking-[0.3em]">ring settings</span>
+        <button id="ring-menu-toggle" class="ring-toggle" aria-expanded="true" aria-controls="ring-settings-panel">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+      <div id="ring-settings-content">
+        <div class="mb-3 flex items-center justify-between text-[0.55rem]">
+          <span class="text-cyan-100/50">Theme</span>
+          <select id="theme-select" class="bpm-input bg-black/20 text-cyan-100">
+            <option value="rastafari">Default (Rastafari)</option>
+            <option value="acid">Acid</option>
+            <option value="cherry">Cherry Blossom</option>
+            <option value="redshift">Red Shift</option>
+            <option value="ableton">Ableton Live</option>
+            <option value="vscode">VSCode</option>
+          <option value="swiss">Swiss Clock</option>
+          <option value="patriot">Patriot</option>
+          <option value="halloween">Halloween</option>
+          <option value="industrial">Industrial</option>
+          <option value="flow">Flow</option>
+          <option value="heineken">Heineken</option>
+          <option value="eight6">8.6</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <div class="text-[0.5rem] text-cyan-250/60 mb-1">inner circle</div>
+            <label class="block mb-0.5 text-[0.5rem]">bars</label>
+            <input id="inner-bars" type="number" min="4" max="64" step="4" value="16" class="bpm-input" />
+            <label class="block mt-2 mb-0.5 text-[0.5rem]">ticks</label>
+            <input id="inner-ticks" type="number" min="4" max="32" step="4" value="16" class="bpm-input" />
+          </div>
+          <div>
+            <div class="text-[0.5rem] text-cyan-250/60 mb-1">middle circle</div>
+            <label class="block mb-0.5 text-[0.5rem]">bars</label>
+            <input id="middle-bars" type="number" min="16" max="128" step="8" value="64" class="bpm-input" />
+            <label class="block mt-2 mb-0.5 text-[0.5rem]">ticks</label>
+            <input id="middle-ticks" type="number" min="1" max="8" step="1" value="4" class="bpm-input" />
+          </div>
+          <div>
+            <div class="text-[0.5rem] text-cyan-250/60 mb-1">outer circle</div>
+            <label class="block mb-0.5 text-[0.5rem]">bars</label>
+            <input id="outer-bars" type="number" min="32" max="256" step="16" value="192" class="bpm-input" />
+            <label class="block mt-2 mb-0.5 text-[0.5rem]">ticks</label>
+            <input id="outer-ticks" type="number" min="1" max="6" step="1" value="3" class="bpm-input" />
+          </div>
+        </div>
+      </div>
+    </section>
+    <div id="radar-container" class="flex-1 rounded-3xl panel-bg p-5 flex items-center justify-center">
+      <canvas id="radar" aria-label="Radar de structure TLAV"></canvas>
+    </div>
+    <div class="flex flex-col gap-3 mt-auto" style="margin-bottom: calc(2rem + env(safe-area-inset-bottom, 0));">
+      <div class="flex gap-2">
+        <button id="reset-btn" class="flex-1 rounded-2xl border border-white/40 bg-white/5 py-3 text-[0.7rem] uppercase tracking-[0.3em]">Reset</button>
+        <button id="next-track-btn" class="flex-1 rounded-2xl border border-white/40 bg-white/5 py-3 text-[0.7rem] uppercase tracking-[0.3em]">Next Track</button>
+      </div>
+      <button id="start-stop-btn" class="w-full rounded-3xl bg-gradient-to-r from-cyan-400 to-teal-500 py-4 text-black text-lg font-bold uppercase tracking-[0.3em]">Start</button>
+    </div>
+  </div>
+  <script>
+    (() => {
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+      const TRACK_COUNT = 8;
+      const circleSettings = {
+        microBars: 16,
+        microTicks: 16,
+        macroBars: 64,
+        macroTicks: 4,
+        trackBars: 192,
+        trackTicks: 3,
+      };
+      const themePalettes = {
+        rastafari: {
+          track: '#f94144',
+          macro: '#90be6d',
+          micro: '#f9c74f',
+          bg: '#000000',
+          panel: '#050505',
+          outerOutline: 'rgba(249, 65, 68, 0.25)',
+          middleOutline: 'rgba(144, 190, 109, 0.25)',
+          innerOutline: 'rgba(249, 199, 79, 0.25)',
+          microTick: 'rgba(249, 199, 79, 0.75)',
+          macroTick: 'rgba(144, 190, 109, 0.65)',
+          trackTick: 'rgba(249, 65, 68, 0.6)',
+        },
+        acid: {
+          track: '#7CFF00',
+          macro: '#00FFF7',
+          micro: '#F9FF00',
+          bg: '#020202',
+          panel: '#070707',
+          outerOutline: 'rgba(124, 255, 0, 0.3)',
+          middleOutline: 'rgba(0, 255, 247, 0.3)',
+          innerOutline: 'rgba(249, 255, 0, 0.3)',
+          microTick: 'rgba(249, 255, 0, 0.8)',
+          macroTick: 'rgba(0, 255, 247, 0.7)',
+          trackTick: 'rgba(124, 255, 0, 0.7)',
+        },
+        cherry: {
+          track: '#FF4D6D',
+          macro: '#FF96C5',
+          micro: '#FFD3E0',
+          bg: '#060205',
+          panel: '#0b0409',
+          outerOutline: 'rgba(255, 77, 109, 0.3)',
+          middleOutline: 'rgba(255, 150, 197, 0.3)',
+          innerOutline: 'rgba(255, 211, 224, 0.3)',
+          microTick: 'rgba(255, 211, 224, 0.8)',
+          macroTick: 'rgba(255, 150, 197, 0.6)',
+          trackTick: 'rgba(255, 77, 109, 0.7)',
+        },
+        redshift: {
+          track: '#FF3B30',
+          macro: '#FFA500',
+          micro: '#FFE066',
+          bg: '#050302',
+          panel: '#0b0806',
+          outerOutline: 'rgba(255, 59, 48, 0.3)',
+          middleOutline: 'rgba(255, 165, 0, 0.3)',
+          innerOutline: 'rgba(255, 224, 102, 0.3)',
+          microTick: 'rgba(255, 224, 102, 0.8)',
+          macroTick: 'rgba(255, 165, 0, 0.7)',
+          trackTick: 'rgba(255, 59, 48, 0.7)',
+        },
+        ableton: {
+          track: '#46D3BD',
+          macro: '#FDF4C2',
+          micro: '#F25822',
+          bg: '#040404',
+          panel: '#0a0a0a',
+          outerOutline: 'rgba(70, 211, 189, 0.3)',
+          middleOutline: 'rgba(253, 244, 194, 0.3)',
+          innerOutline: 'rgba(242, 88, 34, 0.3)',
+          microTick: 'rgba(242, 88, 34, 0.8)',
+          macroTick: 'rgba(253, 244, 194, 0.65)',
+          trackTick: 'rgba(70, 211, 189, 0.65)',
+        },
+        vscode: {
+          track: '#1E90FF',
+          macro: '#7C7CFF',
+          micro: '#00D8FF',
+          bg: '#0b0f14',
+          panel: '#0f141a',
+          outerOutline: 'rgba(30, 144, 255, 0.35)',
+          middleOutline: 'rgba(124, 124, 255, 0.35)',
+          innerOutline: 'rgba(0, 216, 255, 0.35)',
+          microTick: 'rgba(0, 216, 255, 0.8)',
+          macroTick: 'rgba(124, 124, 255, 0.7)',
+          trackTick: 'rgba(30, 144, 255, 0.7)',
+        },
+        swiss: {
+          track: '#FF0000',
+          macro: '#FFFFFF',
+          micro: '#000000',
+          bg: '#050505',
+          panel: '#0b0b0b',
+          outerOutline: 'rgba(255, 0, 0, 0.35)',
+          middleOutline: 'rgba(255, 255, 255, 0.25)',
+          innerOutline: 'rgba(0, 0, 0, 0.35)',
+          microTick: 'rgba(0, 0, 0, 0.8)',
+          macroTick: 'rgba(255, 255, 255, 0.6)',
+          trackTick: 'rgba(255, 0, 0, 0.7)',
+        },
+        patriot: {
+          track: '#B22234',
+          macro: '#FFFFFF',
+          micro: '#3C3B6E',
+          bg: '#050505',
+          panel: '#0b0b0b',
+          outerOutline: 'rgba(178, 34, 52, 0.35)',
+          middleOutline: 'rgba(255, 255, 255, 0.25)',
+          innerOutline: 'rgba(60, 59, 110, 0.35)',
+          microTick: 'rgba(60, 59, 110, 0.8)',
+          macroTick: 'rgba(255, 255, 255, 0.6)',
+          trackTick: 'rgba(178, 34, 52, 0.7)',
+        },
+        halloween: {
+          track: '#FF6A00',
+          macro: '#9C27B0',
+          micro: '#FFC107',
+          bg: '#050303',
+          panel: '#0b0706',
+          outerOutline: 'rgba(255, 106, 0, 0.35)',
+          middleOutline: 'rgba(156, 39, 176, 0.3)',
+          innerOutline: 'rgba(255, 193, 7, 0.35)',
+          microTick: 'rgba(255, 193, 7, 0.8)',
+          macroTick: 'rgba(156, 39, 176, 0.7)',
+          trackTick: 'rgba(255, 106, 0, 0.7)',
+        },
+        industrial: {
+          track: '#FF8C00',
+          macro: '#9E9E9E',
+          micro: '#D4AF37',
+          bg: '#070707',
+          panel: '#0c0c0c',
+          outerOutline: 'rgba(255, 140, 0, 0.35)',
+          middleOutline: 'rgba(158, 158, 158, 0.3)',
+          innerOutline: 'rgba(212, 175, 55, 0.35)',
+          microTick: 'rgba(212, 175, 55, 0.8)',
+          macroTick: 'rgba(158, 158, 158, 0.7)',
+          trackTick: 'rgba(255, 140, 0, 0.7)',
+        },
+        flow: {
+          track: '#00C2FF',
+          macro: '#00FF9D',
+          micro: '#7C4DFF',
+          bg: '#03070a',
+          panel: '#071016',
+          outerOutline: 'rgba(0, 194, 255, 0.35)',
+          middleOutline: 'rgba(0, 255, 157, 0.3)',
+          innerOutline: 'rgba(124, 77, 255, 0.35)',
+          microTick: 'rgba(124, 77, 255, 0.8)',
+          macroTick: 'rgba(0, 255, 157, 0.7)',
+          trackTick: 'rgba(0, 194, 255, 0.7)',
+        },
+        heineken: {
+          track: '#007A33',
+          macro: '#FFFFFF',
+          micro: '#D62828',
+          bg: '#050806',
+          panel: '#0a120c',
+          outerOutline: 'rgba(0, 122, 51, 0.35)',
+          middleOutline: 'rgba(255, 255, 255, 0.25)',
+          innerOutline: 'rgba(214, 40, 40, 0.35)',
+          microTick: 'rgba(214, 40, 40, 0.8)',
+          macroTick: 'rgba(255, 255, 255, 0.6)',
+          trackTick: 'rgba(0, 122, 51, 0.7)',
+        },
+        eight6: {
+          track: '#F77F00',
+          macro: '#003049',
+          micro: '#FCBF49',
+          bg: '#060504',
+          panel: '#0b0807',
+          outerOutline: 'rgba(247, 127, 0, 0.35)',
+          middleOutline: 'rgba(0, 48, 73, 0.35)',
+          innerOutline: 'rgba(252, 191, 73, 0.35)',
+          microTick: 'rgba(252, 191, 73, 0.8)',
+          macroTick: 'rgba(0, 48, 73, 0.7)',
+          trackTick: 'rgba(247, 127, 0, 0.7)',
+        },
+      };
+      const setTimer = document.getElementById('set-timer');
+      const trackLabel = document.getElementById('track-label');
+      const canvas = document.getElementById('radar');
+      const startStopBtn = document.getElementById('start-stop-btn');
+      const resetBtn = document.getElementById('reset-btn');
+      const nextTrackBtn = document.getElementById('next-track-btn');
+      const bpmInput = document.getElementById('bpm-input');
+      const innerBarsInput = document.getElementById('inner-bars');
+      const innerTicksInput = document.getElementById('inner-ticks');
+      const middleBarsInput = document.getElementById('middle-bars');
+      const middleTicksInput = document.getElementById('middle-ticks');
+      const outerBarsInput = document.getElementById('outer-bars');
+      const outerTicksInput = document.getElementById('outer-ticks');
+      const ringMenuToggle = document.getElementById('ring-menu-toggle');
+      const ringPanel = document.getElementById('ring-settings-panel');
+      const ringContent = document.getElementById('ring-settings-content');
+      const themeSelect = document.getElementById('theme-select');
+      let bpm = 130;
+      bpmInput.value = String(bpm);
+
+      const secondsPerBar = () => (4 * 60) / bpm;
+      const getDurations = () => {
+        const base = secondsPerBar();
+        return {
+          micro: base * circleSettings.microBars,
+          macro: base * circleSettings.macroBars,
+          track: base * circleSettings.trackBars,
+        };
+      };
+      const circleInputs = [
+        { input: innerBarsInput, key: 'microBars', min: 4, max: 64 },
+        { input: innerTicksInput, key: 'microTicks', min: 4, max: 32 },
+        { input: middleBarsInput, key: 'macroBars', min: 16, max: 128 },
+        { input: middleTicksInput, key: 'macroTicks', min: 1, max: 8 },
+        { input: outerBarsInput, key: 'trackBars', min: 32, max: 256 },
+        { input: outerTicksInput, key: 'trackTicks', min: 1, max: 6 },
+      ];
+      const clampValue = (value, min, max) => Math.min(Math.max(Math.round(value), min), max);
+      const syncCircleSettings = () => {
+        circleInputs.forEach(({ input, key, min, max }) => {
+          const parsed = Number(input.value);
+          if (!Number.isFinite(parsed)) return;
+          circleSettings[key] = clampValue(parsed, min, max);
+          input.value = String(circleSettings[key]);
+        });
+      };
+      circleInputs.forEach(({ input }) => {
+        input.addEventListener('change', () => {
+          syncCircleSettings();
+          drawRadar();
+        });
+      });
+      const applyTheme = () => {
+        const theme = themePalettes[themeSelect.value] || themePalettes.rastafari;
+        document.documentElement.style.setProperty('--theme-bg', theme.bg);
+        document.documentElement.style.setProperty('--panel-bg', theme.panel);
+      };
+      ringMenuToggle.addEventListener('click', () => {
+        const collapsed = ringContent.classList.toggle('collapsed');
+        ringMenuToggle.setAttribute('aria-expanded', String(!collapsed));
+      });
+      themeSelect.addEventListener('change', () => {
+        applyTheme();
+        drawRadar();
+      });
+      syncCircleSettings();
+      applyTheme();
+      const macroSegmentSize = () => Math.max(1, circleSettings.macroBars / 4);
+      const trackSegmentSize = () => Math.max(1, circleSettings.trackBars / 3);
+
+      let currentTrack = 1;
+      let running = false;
+      let lastFrameTime = 0;
+      let trackElapsed = 0;
+      let totalElapsed = 0;
+      let animationId;
+      let microFlashEnd = 0;
+      let macroFlashEnd = 0;
+      let trackFlashEnd = 0;
+      let lastBarWhole = -1;
+      let lastMacroSegment = -1;
+      let lastTrackSegment = -1;
+      let wakeLock = null;
+
+      const formatClock = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      };
+
+      const updateTimerDisplay = () => {
+        setTimer.textContent = formatClock(totalElapsed);
+      };
+
+      const updateTrackLabel = () => {
+        trackLabel.textContent = `TRACK ${currentTrack} / ${TRACK_COUNT}`;
+      };
+
+      const requestWakeLock = async () => {
+        if ('wakeLock' in navigator && running) {
+          try {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => {
+              wakeLock = null;
+            });
+          } catch (error) {
+            console.warn('Wake lock refused', error);
+          }
+        }
+      };
+
+      const releaseWakeLock = async () => {
+        if (wakeLock) {
+          try {
+            await wakeLock.release();
+          } catch (error) {
+            console.warn('Wake lock release failed', error);
+          }
+          wakeLock = null;
+        }
+      };
+
+      const configureAbort = () => {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && running) {
+            requestWakeLock();
+          } else {
+            releaseWakeLock();
+          }
+        });
+        window.addEventListener('beforeunload', () => {
+          releaseWakeLock();
+        });
+      };
+
+      const drawRadar = (now = performance.now()) => {
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const width = rect.width;
+        const height = rect.height;
+        const size = Math.min(width, height);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+        const centerX = width / 2;
+        const centerY = height / 2;
+        const maxRadius = size * 0.45;
+        const innerRadius = maxRadius * 0.35;
+        const middleRadius = maxRadius * 0.65;
+        const outerRadius = maxRadius;
+
+        const durations = getDurations();
+        const secondsPerBarValue = secondsPerBar();
+        const barsElapsed = secondsPerBarValue > 0 ? trackElapsed / secondsPerBarValue : 0;
+        const microProgress = (trackElapsed % durations.micro) / durations.micro;
+        const macroProgress = (trackElapsed % durations.macro) / durations.macro;
+        const trackProgress = (trackElapsed % durations.track) / durations.track;
+
+        const microIsFlashing = now < microFlashEnd;
+        const macroIsFlashing = now < macroFlashEnd;
+        const trackIsFlashing = now < trackFlashEnd;
+
+        const drawCircle = (radius, color, lineWidth) => {
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        };
+
+        const drawProgress = (radius, progress, color, width) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, radius, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        const activeTheme = themePalettes[themeSelect.value] || themePalettes.rastafari;
+        const circleColors = {
+          track: activeTheme.track,
+          macro: activeTheme.macro,
+          micro: activeTheme.micro,
+        };
+        drawCircle(outerRadius, activeTheme.outerOutline, 2.5);
+        drawCircle(middleRadius, activeTheme.middleOutline, 2.5);
+        drawCircle(innerRadius, activeTheme.innerOutline, 2.5);
+
+        const drawRadialTicks = (count, innerRad, outerRad, color) => {
+          [...Array(count).keys()].forEach((segment) => {
+            const angle = -Math.PI / 2 + (segment * (2 * Math.PI)) / count;
+            const x1 = centerX + Math.cos(angle) * innerRad;
+            const y1 = centerY + Math.sin(angle) * innerRad;
+            const x2 = centerX + Math.cos(angle) * outerRad;
+            const y2 = centerY + Math.sin(angle) * outerRad;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          });
+        };
+
+        const microTickInner = Math.max(innerRadius - 6, 0);
+        const microTickOuter = innerRadius + 6;
+        drawRadialTicks(circleSettings.microTicks, microTickInner, microTickOuter, activeTheme.microTick);
+        drawRadialTicks(circleSettings.macroTicks, middleRadius - 8, middleRadius + 4, activeTheme.macroTick);
+        drawRadialTicks(circleSettings.trackTicks, outerRadius - 8, outerRadius + 4, activeTheme.trackTick);
+
+        drawProgress(outerRadius, trackProgress, trackIsFlashing ? '#ffffff' : circleColors.track, 12);
+        drawProgress(middleRadius, macroProgress, macroIsFlashing ? '#ffffff' : circleColors.macro, 12);
+        drawProgress(innerRadius, microProgress, microIsFlashing ? '#ffffff' : circleColors.micro, 12);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+        ctx.globalAlpha = 0.2;
+        ctx.fillStyle = '#000000000';
+        ctx.globalAlpha = 0.2;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, innerRadius + 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        const currentBar = ((Math.floor(barsElapsed) % circleSettings.microBars) + 1);
+        ctx.fillStyle = '#f9c74f';
+        ctx.font = '700 1.4rem "Space Grotesk", "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(currentBar), centerX, centerY);
+      };
+
+      const clampBpm = (value) => Math.min(Math.max(Math.round(value), 60), 220);
+      const applyBpm = (value) => {
+        const next = clampBpm(value);
+        if (next === bpm) {
+          bpmInput.value = String(next);
+          return false;
+        }
+        bpm = next;
+        bpmInput.value = String(next);
+        return true;
+      };
+      const handleBpmChange = (event) => {
+        const raw = event.target.value;
+        if (raw === '') return;
+        const parsed = Number(raw);
+        if (!Number.isFinite(parsed)) return;
+        if (applyBpm(parsed)) {
+          drawRadar();
+        }
+      };
+      bpmInput.addEventListener('change', handleBpmChange);
+      bpmInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          handleBpmChange(event);
+          event.target.blur();
+        }
+      });
+
+      const loop = (timestamp) => {
+        if (!running) return;
+        const delta = (timestamp - lastFrameTime) / 1000;
+        lastFrameTime = timestamp;
+        totalElapsed += delta;
+        trackElapsed += delta;
+        const durations = getDurations();
+        const secondsPerBarValue = secondsPerBar();
+        const barsElapsed = trackElapsed / secondsPerBarValue;
+        const currentBarWhole = Math.floor(barsElapsed);
+        if (currentBarWhole !== lastBarWhole) {
+          lastBarWhole = currentBarWhole;
+          microFlashEnd = timestamp + 150;
+        }
+        const macroSegment = Math.floor(((barsElapsed % circleSettings.macroBars) + 1e-9) / macroSegmentSize());
+        if (macroSegment !== lastMacroSegment) {
+          lastMacroSegment = macroSegment;
+          macroFlashEnd = timestamp + 200;
+        }
+        const trackSegment = Math.floor(((barsElapsed % circleSettings.trackBars) + 1e-9) / trackSegmentSize());
+        if (trackSegment !== lastTrackSegment) {
+          lastTrackSegment = trackSegment;
+          trackFlashEnd = timestamp + 220;
+        }
+        updateTimerDisplay();
+        drawRadar(timestamp);
+        animationId = requestAnimationFrame(loop);
+      };
+
+      const startTimeline = () => {
+        if (running) return;
+        running = true;
+        startStopBtn.textContent = 'Stop';
+        startStopBtn.classList.add('from-teal-500');
+        startStopBtn.classList.remove('from-cyan-400');
+        lastFrameTime = performance.now();
+        animationId = requestAnimationFrame(loop);
+        requestWakeLock();
+      };
+
+      const stopTimeline = () => {
+        if (!running) return;
+        running = false;
+        startStopBtn.textContent = 'Start';
+        startStopBtn.classList.remove('from-teal-500');
+        startStopBtn.classList.add('from-cyan-400');
+        cancelAnimationFrame(animationId);
+        releaseWakeLock();
+      };
+
+      startStopBtn.addEventListener('click', () => {
+        if (running) {
+          stopTimeline();
+        } else {
+          startTimeline();
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        trackElapsed = 0;
+        lastBarWhole = -1;
+        lastMacroSegment = -1;
+        lastTrackSegment = -1;
+        microFlashEnd = 0;
+        macroFlashEnd = 0;
+        trackFlashEnd = 0;
+        drawRadar();
+      });
+
+      nextTrackBtn.addEventListener('click', () => {
+        currentTrack = currentTrack < TRACK_COUNT ? currentTrack + 1 : 1;
+        updateTrackLabel();
+        trackElapsed = 0;
+        lastBarWhole = -1;
+        lastMacroSegment = -1;
+        lastTrackSegment = -1;
+        microFlashEnd = 0;
+        macroFlashEnd = 0;
+        trackFlashEnd = 0;
+        drawRadar();
+      });
+
+      configureAbort();
+      updateTrackLabel();
+      updateTimerDisplay();
+      drawRadar();
+    })();
+  </script>
+</body>
+</html>
